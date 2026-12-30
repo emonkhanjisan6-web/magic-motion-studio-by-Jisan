@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Magic Motion Studio by Jisan — Photo &amp; Video Motion Effects</title>
-<meta name="description" content="Add cinematic magic motion effects to your photos and videos, right in your browser. Developed by Jisan Khan.">
+<title>Magic Motion Studio by Jisan — Slideshow Video Maker &amp; Motion Effects</title>
+<meta name="description" content="Make slideshow videos with 20+ animations, transitions and music, and add magic motion effects to photos/videos — fast MP4 rendering right in your browser. Developed by Jisan Khan.">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,7 +14,7 @@
   <img class="brand-logo" src="assets/logo.svg" alt="Magic Motion Studio by Jisan logo">
   <div class="brand-text">
     <h1>Magic Motion Studio <span>by Jisan</span></h1>
-    <p>Photo &amp; video te magic motion effect dao — browser ei, free te.</p>
+    <p>Photo diye slideshow video banao — fast MP4 render, browser ei.</p>
   </div>
   <a class="fb-link" href="https://www.facebook.com/emonkhanjisan6" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg>
@@ -22,6 +22,242 @@
   </a>
 </header>
 
+<nav class="mode-tabs" role="tablist" aria-label="Studio mode">
+  <button class="mode-tab active" id="tabSlideshow" type="button" role="tab" aria-selected="true">🎬 Slideshow Studio</button>
+  <button class="mode-tab" id="tabEffects" type="button" role="tab" aria-selected="false">✨ Magic Effects</button>
+</nav>
+
+
+<!-- ================= Slideshow Studio ================= -->
+<ol class="workflow-steps" id="ssWorkflow">
+  <li data-step="images"><span>1</span> Upload images</li>
+  <li data-step="animations"><span>2</span> Auto animations</li>
+  <li data-step="durations"><span>3</span> Durations</li>
+  <li data-step="audio"><span>4</span> Upload audio</li>
+  <li data-step="preview"><span>5</span> Preview full video</li>
+  <li data-step="export"><span>6</span> Export &amp; download MP4</li>
+</ol>
+
+<main class="layout" id="slideshowMode">
+  <section class="preview-panel">
+    <div class="preview-wrap" id="ssPreviewWrap">
+      <canvas id="ssStage" width="854" height="480"></canvas>
+    </div>
+
+    <div class="transport">
+      <button id="ssRestartBtn" class="btn" type="button" title="Restart">⏮</button>
+      <button id="ssPrevBtn" class="btn" type="button" title="Previous scene">⏪ Scene</button>
+      <button id="ssPlayBtn" class="btn btn-primary" type="button">▶ Play</button>
+      <button id="ssStopBtn" class="btn" type="button">⏹ Stop</button>
+      <button id="ssNextBtn" class="btn" type="button" title="Next scene">Scene ⏩</button>
+      <label class="speed-label">Speed
+        <select id="ssSpeed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      <button id="ssFullscreenBtn" class="btn" type="button">⛶ Fullscreen</button>
+      <span class="time-display"><span id="ssTimeNow">0:00</span> / <span id="ssTimeTotal">0:00</span></span>
+      <span class="scene-indicator" id="ssSceneIndicator">No scenes yet</span>
+    </div>
+    <input type="range" id="ssSeek" class="seek-bar" min="0" max="1000" value="0" step="1" aria-label="Seek">
+    <p class="status" id="ssStatus" role="status">Photo add kore slideshow video banao — ba Demo project diye try koro.</p>
+
+    <!-- Timeline -->
+    <section class="card timeline-card">
+      <h2>Timeline <span class="hint">ছবিগুলো সাজাও</span>
+        <span class="timeline-total" id="ssTotalDuration"></span>
+      </h2>
+      <div class="timeline-tools">
+        <span>Timeline zoom</span>
+        <button id="ssZoomOutBtn" class="btn btn-small" type="button">−</button>
+        <button id="ssZoomInBtn" class="btn btn-small" type="button">+</button>
+      </div>
+      <div class="timeline-strip" id="ssTimeline">
+        <p class="timeline-empty" id="ssTimelineEmpty">Ekhono kono photo nai. Niche theke photo add koro 👇</p>
+      </div>
+      <div class="audio-track" id="ssAudioTrack" hidden>
+        <span class="audio-track-label">🎵 Audio</span>
+        <canvas id="ssAudioTrackCanvas" height="44"></canvas>
+      </div>
+      <div class="field-row">
+        <button id="ssAddPhotosBtn" class="btn btn-primary" type="button">🖼️ Photo add koro</button>
+        <button id="ssDemoProjectBtn" class="btn" type="button">🌄 Demo project (6 photo)</button>
+      </div>
+      <input type="file" id="ssPhotoInput" accept="image/*" multiple hidden>
+      <div class="field-row">
+        <button id="ssRandomizeBtn" class="btn" type="button">🎲 Random animation sobgulay</button>
+        <button id="ssClearBtn" class="btn" type="button">🗑️ Sob muche felo</button>
+      </div>
+    </section>
+
+    <p class="privacy-note">🔒 <strong>Private &amp; local:</strong> Shob rendering tomar browser ei hoy — photo/audio kothao upload hoy na. Fast render engine: WebCodecs H.264 (hardware encoder thakle use kore), kono slow frame-file pipeline na.</p>
+  </section>
+
+  <aside class="controls">
+    <!-- Scene settings -->
+    <section class="card" id="ssSceneCard">
+      <h2>Scene settings <span class="hint">নির্বাচিত ছবি</span></h2>
+      <p class="export-note" id="ssSelectedLabel">Timeline theke ekta photo select koro.</p>
+      <p class="anim-status" id="ssAnimStatus"></p>
+      <div class="field-row">
+        <button id="ssRandomizeOneBtn" class="btn" type="button">🎲 Randomize Animation</button>
+        <button id="ssRegenerateAllBtn" class="btn" type="button">🔀 Regenerate All Animations</button>
+      </div>
+      <label class="slider-row">
+        <span>Duration <output id="ssDurationOut">4.0s</output></span>
+        <input type="range" id="ssDuration" min="0.5" max="60" step="0.1" value="4">
+      </label>
+      <label>Duration exact (seconds, joto iccha)
+        <input type="number" id="ssDurationNum" class="text-input" min="0.1" max="3600" step="0.1" value="4">
+      </label>
+      <div class="field-row">
+        <label>Animation
+          <select id="ssAnimation"></select>
+        </label>
+        <label>Transition (next)
+          <select id="ssTransition"></select>
+        </label>
+      </div>
+      <label class="slider-row">
+        <span>Transition time <output id="ssTransitionDurOut">0.8s</output></span>
+        <input type="range" id="ssTransitionDur" min="0" max="3" step="0.1" value="0.8">
+      </label>
+      <div class="field-row">
+        <button id="ssApplyAnimAllBtn" class="btn" type="button">Animation sobgulay dao</button>
+        <button id="ssApplyTransAllBtn" class="btn" type="button">Transition sobgulay dao</button>
+      </div>
+      <div class="field-row">
+        <label>Sob scene duration (s)
+          <input type="number" id="ssAllDuration" class="text-input" min="0.1" max="3600" step="0.5" value="4">
+        </label>
+        <button id="ssApplyDurAllBtn" class="btn" type="button">Duration sobgulay dao</button>
+      </div>
+      <div class="field-row">
+        <label>Total video length (s)
+          <input type="number" id="ssTotalTarget" class="text-input" min="1" max="3600" step="1" value="58">
+        </label>
+        <button id="ssDistributeBtn" class="btn" type="button">Auto-distribute duration</button>
+      </div>
+      <button id="ssFitAudioBtn" class="btn btn-block" type="button">🎵 Audio length er sathe milao (fit to audio)</button>
+    </section>
+
+    <!-- Audio -->
+    <section class="card">
+      <h2>Background audio <span class="hint">গান / মিউজিক</span></h2>
+      <button id="ssAudioUploadBtn" class="btn btn-gold btn-block" type="button">🎵 UPLOAD AUDIO</button>
+      <div class="dropzone" id="ssAudioDrop" tabindex="0" role="button" aria-label="Upload background audio">
+        <p class="drop-big">🎵 Audio file dao</p>
+        <p>MP3 / WAV / M4A — click ba drag &amp; drop</p>
+        <p class="drop-file" id="ssAudioName">Kono audio nai</p>
+      </div>
+      <input type="file" id="ssAudioInput" accept=".mp3,.wav,.m4a,.aac,.ogg,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg" hidden>
+      <canvas id="ssWaveform" class="waveform" height="72" hidden></canvas>
+      <p class="export-note" id="ssAudioInfo"></p>
+      <div class="field-row">
+        <button id="ssAudioPlayBtn" class="btn" type="button">▶ Audio shuno</button>
+        <button id="ssAudioReplaceBtn" class="btn" type="button">🔁 Replace audio</button>
+      </div>
+      <div class="field-row">
+        <label>Trim start (s)
+          <input type="number" id="ssTrimStart" class="text-input" min="0" step="0.1" value="0">
+        </label>
+        <label>Trim end (s)
+          <input type="number" id="ssTrimEnd" class="text-input" min="0" step="0.1" value="0">
+        </label>
+      </div>
+      <label>Audio start offset in video (s)
+        <input type="number" id="ssAudioOffset" class="text-input" min="0" max="600" step="0.1" value="0">
+      </label>
+      <label class="slider-row">
+        <span>Volume <output id="ssVolumeOut">90%</output></span>
+        <input type="range" id="ssVolume" min="0" max="100" step="1" value="90">
+      </label>
+      <div class="field-row">
+        <label>Fade in (s)
+          <input type="number" id="ssFadeIn" class="text-input" min="0" max="10" step="0.5" value="1">
+        </label>
+        <label>Fade out (s)
+          <input type="number" id="ssFadeOut" class="text-input" min="0" max="10" step="0.5" value="2">
+        </label>
+      </div>
+      <label class="check-row"><input type="checkbox" id="ssAudioLoop" checked> Audio chhoto hole loop koro (video length porjonto)</label>
+      <button id="ssAudioRemoveBtn" class="btn btn-block" type="button">Audio bad dao</button>
+    </section>
+
+    <!-- Export -->
+    <section class="card">
+      <h2>Export / Render <span class="hint">ভিডিও বানাও</span></h2>
+      <div class="preset-row" role="group" aria-label="Render preset">
+        <button class="preset-card active" type="button" data-preset="fast"><strong>⚡ Fast</strong><span>Quick export</span></button>
+        <button class="preset-card" type="button" data-preset="balanced"><strong>⚖️ Balanced</strong><span>Quality + speed</span></button>
+        <button class="preset-card" type="button" data-preset="high"><strong>💎 High Quality</strong><span>Best quality</span></button>
+      </div>
+      <div class="field-row">
+        <label>Resolution
+          <select id="ssResolution">
+            <option value="720" selected>720p HD</option>
+            <option value="1080">1080p Full HD</option>
+            <option value="1440">2K QHD</option>
+            <option value="2160">4K UHD</option>
+          </select>
+        </label>
+        <label>Aspect
+          <select id="ssAspect">
+            <option value="16:9" selected>16:9 Landscape</option>
+            <option value="9:16">9:16 Reels/Shorts</option>
+            <option value="1:1">1:1 Square</option>
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label>Frame rate
+          <select id="ssFps">
+            <option value="24">24 FPS</option>
+            <option value="30" selected>30 FPS</option>
+            <option value="60">60 FPS</option>
+          </select>
+        </label>
+        <label>Preview quality
+          <select id="ssPreviewRes">
+            <option value="480" selected>480p (fast)</option>
+            <option value="720">720p</option>
+          </select>
+        </label>
+      </div>
+      <p class="export-note" id="ssExportInfo"></p>
+      <p class="export-note warn" id="ssExportWarn" hidden></p>
+      <button id="ssExportBtn" class="btn btn-gold btn-block" type="button">🎬 Render MP4 Video</button>
+      <button id="ssCancelBtn" class="btn btn-block" type="button" hidden>✖ Cancel render</button>
+
+      <div id="ssProgressPanel" hidden>
+        <div class="progress big"><div class="progress-bar" id="ssOverallBar"></div></div>
+        <p class="progress-headline"><span id="ssOverallPct">0%</span> · <span id="ssProgressFrames">0 / 0 frames</span></p>
+        <p class="progress-stats" id="ssProgressStats"></p>
+        <ul class="stage-list">
+          <li data-stage="prepare"><span>Asset preparation</span><span class="stage-state">—</span></li>
+          <li data-stage="frames"><span>Frame generation</span><span class="stage-state">—</span></li>
+          <li data-stage="encode"><span>Video encoding (H.264)</span><span class="stage-state">—</span></li>
+          <li data-stage="audio"><span>Audio sync (AAC)</span><span class="stage-state">—</span></li>
+          <li data-stage="finalize"><span>Finalizing / MP4 verification</span><span class="stage-state">—</span></li>
+        </ul>
+      </div>
+      <p class="download-slot" id="ssDownloadSlot"></p>
+    </section>
+
+    <!-- Capabilities -->
+    <section class="card">
+      <h2>Render engine <span class="hint">তোমার browser</span></h2>
+      <ul class="cap-list" id="ssCapList"><li>Checking…</li></ul>
+      <p class="export-note">GPU thaklei browser seta use korte parbe emon na — upore ja dekhacche, setai ashol detection result.</p>
+    </section>
+  </aside>
+</main>
+
+
+<div id="effectsMode" hidden>
 <main class="layout">
 
   <!-- Preview -->
@@ -130,14 +366,19 @@
 
   </aside>
 </main>
+</div>
 
 <footer class="footer">
   <p>Developed by <strong>Jisan Khan</strong> ·
     <a href="https://www.facebook.com/emonkhanjisan6" target="_blank" rel="noopener">Facebook @emonkhanjisan6</a>
   </p>
-  <p class="footer-sub">Magic Motion Studio by Jisan — shob effect tomar browser ei toiri hoy, kono server lage na.</p>
+  <p class="footer-sub">Magic Motion Studio by Jisan — shob rendering tomar browser ei hoy, kono server lage na.</p>
 </footer>
 
+<script src="vendor/mp4-muxer.js"></script>
+<script src="animations.js"></script>
+<script src="render-engine.js"></script>
+<script src="slideshow.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

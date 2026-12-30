@@ -421,7 +421,10 @@ function drawText(t) {
 }
 
 /* ---------------- Main loop ---------------- */
+let effectsActive = false; // Slideshow Studio is the default tab
+window.MagicEffects = { setActive: (on) => { effectsActive = !!on; state.lastTs = null; } };
 function frame(ts) {
+  if (!effectsActive) { state.lastTs = ts; requestAnimationFrame(frame); return; }
   if (state.lastTs == null) state.lastTs = ts;
   const dt = Math.min((ts - state.lastTs) / 1000, 0.1);
   state.lastTs = ts;
