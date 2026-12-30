@@ -1,3 +1,4 @@
+/* © 2026 Jisan Khan — MIT License. Facebook: @emonkhanjisan6. Keep this credit when redistributing. */
 "use strict";
 /*
  * Magic Motion Studio by Jisan — slideshow animations & transitions.

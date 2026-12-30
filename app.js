@@ -1,3 +1,4 @@
+/* © 2026 Jisan Khan — MIT License. Facebook: @emonkhanjisan6. Keep this credit when redistributing. */
 "use strict";
 /* Magic Motion Studio by Jisan — photo/video magic motion effects, 100% in-browser. */
 
