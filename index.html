@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic Motion Studio by Jisan — Photo &amp; Video Motion Effects</title>
+<meta name="description" content="Add cinematic magic motion effects to your photos and videos, right in your browser. Developed by Jisan Khan.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <img class="brand-logo" src="assets/logo.svg" alt="Magic Motion Studio by Jisan logo">
+  <div class="brand-text">
+    <h1>Magic Motion Studio <span>by Jisan</span></h1>
+    <p>Photo &amp; video te magic motion effect dao — browser ei, free te.</p>
+  </div>
+  <a class="fb-link" href="https://www.facebook.com/emonkhanjisan6" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg>
+    @emonkhanjisan6
+  </a>
+</header>
+
+<main class="layout">
+
+  <!-- Preview -->
+  <section class="preview-panel">
+    <div class="preview-wrap" id="previewWrap">
+      <canvas id="stage" width="1280" height="720"></canvas>
+      <div class="rec-badge" id="recBadge" hidden>● REC <span id="recTime">0.0s</span></div>
+    </div>
+
+    <div class="transport">
+      <button id="playBtn" class="btn btn-primary" type="button">⏸ Pause</button>
+      <button id="fullscreenBtn" class="btn" type="button">⛶ Fullscreen</button>
+      <div class="aspect-group" role="group" aria-label="Aspect ratio">
+        <button class="btn aspect-btn active" type="button" data-aspect="16:9">16:9</button>
+        <button class="btn aspect-btn" type="button" data-aspect="9:16">9:16</button>
+        <button class="btn aspect-btn" type="button" data-aspect="1:1">1:1</button>
+      </div>
+    </div>
+
+    <p class="status" id="status" role="status">Demo scene cholse — nijer photo/video upload kore effect try koro.</p>
+    <div class="progress" id="exportProgress" hidden><div class="progress-bar" id="exportProgressBar"></div></div>
+    <p class="download-slot" id="downloadSlot"></p>
+
+    <p class="privacy-note">🔒 <strong>Private &amp; local:</strong> Shob kaj tomar browser ei hoy. Photo/video kothao upload hoy na — internet charao chole.</p>
+  </section>
+
+  <!-- Controls -->
+  <aside class="controls">
+
+    <section class="card">
+      <h2>1. Photo / Video nao <span class="hint">ছবি বা ভিডিও বেছে নাও</span></h2>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a photo or video">
+        <p class="drop-big">📁 Drag &amp; drop koro</p>
+        <p>ba click kore photo / video select koro</p>
+        <p class="drop-file" id="fileName">Ekhon demo scene cholse</p>
+      </div>
+      <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+      <button id="demoBtn" class="btn btn-block" type="button">🌄 Demo scene use koro</button>
+    </section>
+
+    <section class="card">
+      <h2>2. Magic effect bacho <span class="hint">ইফেক্ট বেছে নাও</span></h2>
+      <div class="effect-grid" id="effectGrid">
+        <button class="effect-card active" type="button" data-effect="zoom"><span class="effect-icon">🎬</span>Cinematic Zoom</button>
+        <button class="effect-card" type="button" data-effect="pan"><span class="effect-icon">↔️</span>Slow Pan</button>
+        <button class="effect-card" type="button" data-effect="tilt"><span class="effect-icon">🌀</span>3D Tilt / Orbit</button>
+        <button class="effect-card" type="button" data-effect="wave"><span class="effect-icon">🌊</span>Wave Dream</button>
+        <button class="effect-card" type="button" data-effect="glitch"><span class="effect-icon">⚡</span>Glitch Pulse</button>
+        <button class="effect-card" type="button" data-effect="sparkle"><span class="effect-icon">✨</span>Sparkle Particles</button>
+        <button class="effect-card" type="button" data-effect="kaleidoscope"><span class="effect-icon">🔮</span>Kaleidoscope</button>
+        <button class="effect-card" type="button" data-effect="neon"><span class="effect-icon">🌈</span>Neon Glow</button>
+      </div>
+
+      <label class="slider-row">
+        <span>Speed <output id="speedOut">1.0×</output></span>
+        <input type="range" id="speed" min="0.2" max="2.5" step="0.1" value="1">
+      </label>
+      <label class="slider-row">
+        <span>Intensity <output id="intensityOut">60%</output></span>
+        <input type="range" id="intensity" min="0" max="100" step="1" value="60">
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>3. Text overlay <span class="hint">লেখা যোগ করো</span></h2>
+      <input type="text" id="overlayText" class="text-input" maxlength="80"
+             placeholder="Tomar text likho… (jemon: Eid Mubarak ✨)" value="">
+      <div class="field-row">
+        <label>Animation
+          <select id="textAnim">
+            <option value="fade">Fade</option>
+            <option value="slide">Slide</option>
+            <option value="typewriter">Typewriter</option>
+            <option value="none">None</option>
+          </select>
+        </label>
+        <label>Position
+          <select id="textPos">
+            <option value="bottom">Bottom</option>
+            <option value="center">Center</option>
+            <option value="top">Top</option>
+          </select>
+        </label>
+      </div>
+      <label class="slider-row">
+        <span>Text size <output id="textSizeOut">54</output></span>
+        <input type="range" id="textSize" min="24" max="110" step="2" value="54">
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>4. Export koro <span class="hint">ভিডিও সেভ করো</span></h2>
+      <div class="field-row">
+        <label>Video length
+          <select id="exportDuration">
+            <option value="3">3 seconds</option>
+            <option value="5" selected>5 seconds</option>
+            <option value="10">10 seconds</option>
+          </select>
+        </label>
+      </div>
+      <button id="exportBtn" class="btn btn-gold btn-block" type="button">🎥 Export Video (WebM)</button>
+      <button id="snapshotBtn" class="btn btn-block" type="button">📸 Save Snapshot (PNG)</button>
+      <p class="export-note">WebM video Chrome/Edge/Firefox e valo chole. Facebook/YouTube e upload deya jay.</p>
+    </section>
+
+  </aside>
+</main>
+
+<footer class="footer">
+  <p>Developed by <strong>Jisan Khan</strong> ·
+    <a href="https://www.facebook.com/emonkhanjisan6" target="_blank" rel="noopener">Facebook @emonkhanjisan6</a>
+  </p>
+  <p class="footer-sub">Magic Motion Studio by Jisan — shob effect tomar browser ei toiri hoy, kono server lage na.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
